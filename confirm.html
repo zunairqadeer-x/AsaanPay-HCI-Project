@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Asaan Pay — Check before sending</title>
+<meta name="description" content="Check the transfer in one plain sentence before confirming. Demo only.">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<header class="topbar">
+  <div class="wrap">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">A</div>
+      <div><h1>Asaan Pay</h1><p>Sending money should be hard to get wrong, and easy to undo.</p></div>
+    </div>
+    <p class="demo-note"><strong>Demo only.</strong> No real money moves here.</p>
+    <button class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="mainNav">Menu</button>
+    <nav class="main" id="mainNav" aria-label="Main menu">
+      <a href="index.html" data-i18n="Home">Home</a>
+      <a href="send.html" aria-current="page" data-i18n="Send Money">Send Money</a>
+      <a href="bills.html" data-i18n="Pay Bill">Pay Bill</a>
+      <a href="history.html" data-i18n="History">History</a>
+      <a href="principles.html" data-i18n="Principles Map">Principles Map</a>
+      <a href="methods.html" data-i18n="Methods & Sources">Methods &amp; Sources</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap" id="main">
+  <p class="crumb"><a href="index.html">Home</a> &gt; <a href="send.html">Send Money</a> &gt; <strong>Check</strong></p>
+  <h2>Check before sending</h2>
+  <ol class="steps" aria-label="Steps">
+    <li class="done"><strong>Step 1 of 3</strong>Enter details</li>
+    <li class="now"><strong>Step 2 of 3</strong>Check</li>
+    <li><strong>Step 3 of 3</strong>Confirm and receipt</li>
+  </ol>
+  <p class="lead">Read this one sentence. If it is wrong, go back and fix it. Nothing has been sent yet.</p>
+
+  <div class="summary" id="summary" role="status">Loading your details…</div>
+
+  <div class="card">
+    <table id="detailTable">
+      <tbody>
+        <tr><th scope="row">Sending to</th><td id="dName">—</td></tr>
+        <tr><th scope="row">Number</th><td id="dPhone">—</td></tr>
+        <tr><th scope="row">Amount</th><td id="dAmount">—</td></tr>
+        <tr><th scope="row">Amount in words</th><td id="dWords">—</td></tr>
+        <tr><th scope="row">Fee (demo)</th><td id="dFee">—</td></tr>
+        <tr><th scope="row">Total taken from balance</th><td id="dTotal">—</td></tr>
+        <tr><th scope="row">Note</th><td id="dNote">—</td></tr>
+      </tbody>
+    </table>
+    <p class="small" id="unknownWarn" style="display:none;color:#b45309;font-weight:700">Warning: this recipient's name is not known in the demo. You ticked that you checked the number yourself.</p>
+  </div>
+
+  <div class="card">
+    <h3>Confirm</h3>
+    <p>Press and hold the green button for about one second. Holding stops an accidental tap from sending money. If you use a keyboard, use the plain Confirm button instead.</p>
+    <button class="btn hold" id="holdBtn" type="button"><span class="fill" id="holdFill"></span><span>Press and hold to send</span></button>
+    <div class="btnrow">
+      <button class="btn ghost" id="plainBtn" type="button">Confirm (keyboard)</button>
+      <a class="btn ghost" href="send.html">Go back and edit</a>
+      <a class="btn ghost" href="index.html" id="cancelBtn">Cancel — send nothing</a>
+    </div>
+    <p class="small">Cancelling sends nothing and keeps your details only on this device until you leave this flow.</p>
+  </div>
+</main>
+<footer class="footer">
+  <div class="wrap">
+    <nav aria-label="Footer menu">
+      <a href="index.html">Home</a><a href="send.html">Send Money</a><a href="bills.html">Pay Bill</a><a href="history.html">History</a><a href="principles.html">Principles Map</a><a href="methods.html">Methods &amp; Sources</a>
+    </nav>
+    <p class="small" style="color:#cfe3da">Asaan Pay — HCI semester project, GCU Lahore. Student: Zunair Qadeer, 0050-BS-SP-CS-24 (CSA2). Demo only. No real money.</p>
+  </div>
+</footer>
+<script src="assets/js/app.js"></script>
+<script>
+(function(){
+  var draft;
+  try { draft = JSON.parse(sessionStorage.getItem("asaan_draft") || "null"); } catch(e){ draft = null; }
+  if (!draft){ window.location.href = "send.html"; return; }
+  var isBill = draft.kind !== "Send money";
+  document.getElementById("summary").textContent =
+    isBill
+      ? "You are paying: " + draft.name + ", " + fmt(draft.amount) + ", from account " + draft.phone + "."
+      : "You are sending " + fmt(draft.amount) + " to " + draft.name + " (" + draft.phone + ").";
+  document.getElementById("dName").textContent = draft.name;
+  document.getElementById("dPhone").textContent = draft.phone;
+  document.getElementById("dAmount").textContent = fmt(draft.amount);
+  document.getElementById("dWords").textContent = amountWords(draft.amount);
+  document.getElementById("dFee").textContent = fmt(draft.fee) + " (demo)";
+  document.getElementById("dTotal").textContent = fmt(draft.amount + draft.fee);
+  document.getElementById("dNote").textContent = draft.note || "—";
+  if (draft.name.indexOf("Unknown") === 0) document.getElementById("unknownWarn").style.display = "block";
+
+  function complete(){
+    var ref = refNo();
+    setBalance(getBalance() - draft.amount - draft.fee);
+    var tx = { ref: ref, kind: draft.kind, name: draft.name, phone: draft.phone,
+      amount: draft.amount, fee: draft.fee, note: draft.note || "",
+      time: new Date().toLocaleString("en-GB"), status: "Sent", undone: false };
+    addHistory(tx);
+    sessionStorage.setItem("asaan_last", JSON.stringify(tx));
+    sessionStorage.removeItem("asaan_draft");
+    window.location.href = "done.html";
+  }
+  document.getElementById("plainBtn").addEventListener("click", complete);
+  document.getElementById("cancelBtn").addEventListener("click", function(){ sessionStorage.removeItem("asaan_draft"); });
+
+  var holdBtn = document.getElementById("holdBtn");
+  var fill = document.getElementById("holdFill");
+  var timer = null, start = 0;
+  function begin(e){ e.preventDefault(); start = Date.now();
+    timer = setInterval(function(){
+      var p = Math.min(100, (Date.now() - start) / 10);
+      fill.style.width = p + "%";
+      if (p >= 100){ clearInterval(timer); complete(); }
+    }, 20);
+  }
+  function end(){ if (timer){ clearInterval(timer); timer = null; fill.style.width = "0%"; } }
+  holdBtn.addEventListener("mousedown", begin);
+  holdBtn.addEventListener("mouseup", end);
+  holdBtn.addEventListener("mouseleave", end);
+  holdBtn.addEventListener("touchstart", begin, {passive:false});
+  holdBtn.addEventListener("touchend", end);
+  holdBtn.addEventListener("keydown", function(e){ if (e.key === "Enter" || e.key === " "){ begin(e); } });
+  holdBtn.addEventListener("keyup", end);
+})();
+</script>
+</body>
+</html>

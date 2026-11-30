@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Asaan Pay — Home</title>
+<meta name="description" content="Asaan Pay: a better version of everyday mobile money transfer. A student HCI project. Demo only, no real money.">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<header class="topbar">
+  <div class="wrap">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">A</div>
+      <div>
+        <h1>Asaan Pay</h1>
+        <p>Sending money should be hard to get wrong, and easy to undo.</p>
+      </div>
+    </div>
+    <p class="demo-note"><strong>Demo only.</strong> No real money moves here. All names, numbers and balances are demo data for an HCI class project.</p>
+    <button class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="mainNav">Menu</button>
+    <nav class="main" id="mainNav" aria-label="Main menu">
+      <a href="index.html" aria-current="page" data-i18n="Home">Home</a>
+      <a href="send.html" data-i18n="Send Money">Send Money</a>
+      <a href="bills.html" data-i18n="Pay Bill">Pay Bill</a>
+      <a href="history.html" data-i18n="History">History</a>
+      <a href="principles.html" data-i18n="Principles Map">Principles Map</a>
+      <a href="methods.html" data-i18n="Methods & Sources">Methods &amp; Sources</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap" id="main">
+  <p class="crumb">You are here: <strong>Home</strong></p>
+  <h2 data-i18n="Your demo balance">Your demo balance</h2>
+  <div class="card">
+    <p class="balance">Demo balance (this device only)<br><strong class="balance-amount">Rs. 25,000</strong></p>
+    <p class="small">This is demo money. It changes only when you use this site on this device. Nothing here connects to a bank.</p>
+  </div>
+
+  <h3>What would you like to do?</h3>
+  <div class="grid">
+    <a class="action primary" href="send.html"><strong data-i18n="Send money">Send money</strong>To a person, with a name check first.</a>
+    <a class="action" href="bills.html"><strong data-i18n="Pay a bill">Pay a bill</strong>Electricity, gas, mobile and more, clearly named.</a>
+    <a class="action" href="history.html"><strong>See history</strong>Every demo transfer, with its receipt.</a>
+    <a class="action" href="principles.html"><strong>Why it is built this way</strong>The HCI principles behind every screen.</a>
+  </div>
+
+  <div class="card">
+    <h3>Three checks before any money moves</h3>
+    <ol>
+      <li><strong>Check the name, not just the number.</strong> The recipient's name appears before you confirm. A wrong digit is caught by the name.</li>
+      <li><strong>Read one plain sentence.</strong> "You are sending Rs. 10,000 to Ahmed Raza." If that sentence is wrong, go back. Nothing is sent yet.</li>
+      <li><strong>You can undo.</strong> After sending, you get 30 seconds to undo it, and a receipt either way.</li>
+    </ol>
+    <p><a href="methods.html">How this project was made, and what its limits are &rarr;</a></p>
+  </div>
+
+  <div class="card">
+    <h3>Make it easier to read</h3>
+    <p class="small">These settings stay on this device. They are part of the project: the same page must work for more kinds of users.</p>
+    <div class="settings" style="color:#1c2b26">
+      <button type="button" data-pref="large" aria-pressed="false" style="border-color:#0e7a5f;color:#0a5c48">Larger text</button>
+      <button type="button" data-pref="contrast" aria-pressed="false" style="border-color:#0e7a5f;color:#0a5c48">High contrast</button>
+      <button type="button" data-pref="calm" aria-pressed="false" style="border-color:#0e7a5f;color:#0a5c48">Reduce motion</button>
+      <button type="button" id="langToggle" aria-pressed="false" style="border-color:#0e7a5f;color:#0a5c48">اردو</button>
+    </div>
+    <p class="small">Urdu changes the menu and main headings. The forms stay in English in this demo. This limit is written in the report.</p>
+  </div>
+
+  <div class="card">
+    <h3>Try the two demo numbers</h3>
+    <p>These are the only numbers this demo recognises. Type one in Send Money and watch the name appear:</p>
+    <ul>
+      <li><strong>0301 2345 678</strong> — Ahmed Raza</li>
+      <li><strong>0321 7654 321</strong> — Fatima Khan</li>
+      <li><strong>0333 1112 233</strong> — Bilal Ahmed</li>
+    </ul>
+    <p class="small">Any other 11-digit number shows a warning: the name is not known, so you must tick "I checked the number" before you can go on. That is deliberate. It is the slip protection.</p>
+  </div>
+</main>
+
+<footer class="footer">
+  <div class="wrap">
+    <nav aria-label="Footer menu">
+      <a href="index.html">Home</a><a href="send.html">Send Money</a><a href="bills.html">Pay Bill</a><a href="history.html">History</a><a href="principles.html">Principles Map</a><a href="methods.html">Methods &amp; Sources</a>
+    </nav>
+    <p class="small" style="color:#cfe3da">Asaan Pay — HCI semester project, GCU Lahore. Student: Zunair Qadeer, 0050-BS-SP-CS-24 (CSA2). Teacher: Ma'am Iqra Yousaf. Demo only. No real money. &copy; <span id="year">2026</span>.</p>
+  </div>
+</footer>
+<script src="assets/js/app.js"></script>
+</body>
+</html>

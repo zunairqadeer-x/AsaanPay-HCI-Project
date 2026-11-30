@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Asaan Pay — Send Money, Step 1</title>
+<meta name="description" content="Send money with a name check before confirming. Demo only.">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<header class="topbar">
+  <div class="wrap">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">A</div>
+      <div><h1>Asaan Pay</h1><p>Sending money should be hard to get wrong, and easy to undo.</p></div>
+    </div>
+    <p class="demo-note"><strong>Demo only.</strong> No real money moves here.</p>
+    <button class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="mainNav">Menu</button>
+    <nav class="main" id="mainNav" aria-label="Main menu">
+      <a href="index.html" data-i18n="Home">Home</a>
+      <a href="send.html" aria-current="page" data-i18n="Send Money">Send Money</a>
+      <a href="bills.html" data-i18n="Pay Bill">Pay Bill</a>
+      <a href="history.html" data-i18n="History">History</a>
+      <a href="principles.html" data-i18n="Principles Map">Principles Map</a>
+      <a href="methods.html" data-i18n="Methods & Sources">Methods &amp; Sources</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap" id="main">
+  <p class="crumb"><a href="index.html">Home</a> &gt; <strong>Send Money</strong></p>
+  <h2>Send money</h2>
+  <ol class="steps" aria-label="Steps">
+    <li class="now"><strong>Step 1 of 3</strong>Enter details</li>
+    <li><strong>Step 2 of 3</strong>Check</li>
+    <li><strong>Step 3 of 3</strong>Confirm and receipt</li>
+  </ol>
+  <p class="lead">Step 1. Nothing is sent on this screen. You check everything on the next screen.</p>
+
+  <form class="card" id="sendForm" novalidate>
+    <label for="phone">Recipient's mobile number <span class="hint">— 11 digits, starting with 03. Spaces are fine.</span></label>
+    <input type="tel" id="phone" name="phone" inputmode="numeric" autocomplete="off" placeholder="0301 2345 678" aria-describedby="phoneFb">
+    <p class="feedback" id="phoneFb" role="status"></p>
+
+    <div class="namebox" id="nameBox" role="status">
+      <p><strong>You are sending to:</strong></p>
+      <p style="font-size:22px"><strong id="recipName"></strong></p>
+      <p class="small">Check the name. If this is not the person you meant, the number is wrong, even if it looks right.</p>
+    </div>
+
+    <div id="unknownBox" style="display:none" class="card">
+      <p><strong>We do not recognise this number in the demo.</strong> That does not mean the person does not exist. It means this demo cannot show you their name, so you must check the number yourself.</p>
+      <label style="font-weight:400"><input type="checkbox" id="checkedBox" style="width:22px;height:22px;min-height:0"> I have checked the number digit by digit.</label>
+    </div>
+
+    <label for="amount">Amount <span class="hint">— Rs. 10 to Rs. 25,000 in this demo.</span></label>
+    <input type="number" id="amount" name="amount" inputmode="numeric" min="10" max="25000" step="1" placeholder="10000" aria-describedby="amountFb">
+    <p class="feedback" id="amountFb" role="status"></p>
+    <p class="words" id="amountWords" aria-live="polite"></p>
+
+    <label for="note">Note (optional)</label>
+    <input type="text" id="note" name="note" maxlength="60" placeholder="For example: for books">
+
+    <div class="btnrow">
+      <button class="btn" type="submit">Check before sending &rarr;</button>
+      <a class="btn ghost" href="index.html">Cancel</a>
+    </div>
+    <p class="small">Demo fee: Rs. 0. In a real service the fee would be shown here, before you confirm. Nothing is hidden.</p>
+  </form>
+</main>
+<footer class="footer">
+  <div class="wrap">
+    <nav aria-label="Footer menu">
+      <a href="index.html">Home</a><a href="send.html">Send Money</a><a href="bills.html">Pay Bill</a><a href="history.html">History</a><a href="principles.html">Principles Map</a><a href="methods.html">Methods &amp; Sources</a>
+    </nav>
+    <p class="small" style="color:#cfe3da">Asaan Pay — HCI semester project, GCU Lahore. Student: Zunair Qadeer, 0050-BS-SP-CS-24 (CSA2). Demo only. No real money.</p>
+  </div>
+</footer>
+<script src="assets/js/app.js"></script>
+<script>
+(function(){
+  var phone = document.getElementById("phone");
+  var phoneFb = document.getElementById("phoneFb");
+  var nameBox = document.getElementById("nameBox");
+  var recipName = document.getElementById("recipName");
+  var unknownBox = document.getElementById("unknownBox");
+  var checkedBox = document.getElementById("checkedBox");
+  var amount = document.getElementById("amount");
+  var amountFb = document.getElementById("amountFb");
+  var amountWords = document.getElementById("amountWords");
+
+  function checkPhone(){
+    var d = digits(phone.value);
+    phone.value = groupNum(d);
+    nameBox.classList.remove("show");
+    unknownBox.style.display = "none";
+    phone.setAttribute("aria-invalid", "false");
+    if (d.length === 0){ phoneFb.textContent = ""; phoneFb.className = "feedback"; return; }
+    if (d.length < 11){
+      phoneFb.textContent = "The number has " + d.length + " digits. It needs 11.";
+      phoneFb.className = "feedback bad"; return;
+    }
+    if (d.length > 11){
+      phoneFb.textContent = "Too many digits. Please check and remove the extra one.";
+      phoneFb.className = "feedback bad"; phone.setAttribute("aria-invalid", "true"); return;
+    }
+    if (!d.startsWith("03")){
+      phoneFb.textContent = "Pakistani mobile numbers start with 03. Please check the first digits.";
+      phoneFb.className = "feedback bad"; phone.setAttribute("aria-invalid", "true"); return;
+    }
+    var name = KNOWN[d];
+    if (name){
+      recipName.textContent = name;
+      nameBox.classList.add("show");
+      phoneFb.textContent = "Name found. Please still read the name before you go on.";
+      phoneFb.className = "feedback ok";
+    } else {
+      unknownBox.style.display = "block";
+      phoneFb.textContent = "Number complete, but the name is not known in this demo.";
+      phoneFb.className = "feedback warn";
+    }
+  }
+  function checkAmount(){
+    var v = Number(amount.value);
+    amount.setAttribute("aria-invalid", "false");
+    if (!amount.value){ amountFb.textContent = ""; amountWords.textContent = ""; return; }
+    if (isNaN(v) || v < 10){
+      amountFb.textContent = "The smallest amount in this demo is Rs. 10."; amountFb.className = "feedback bad";
+      amount.setAttribute("aria-invalid", "true"); amountWords.textContent = ""; return;
+    }
+    if (v > getBalance()){
+      amountFb.textContent = "That is more than your demo balance of " + fmt(getBalance()) + ".";
+      amountFb.className = "feedback bad"; amount.setAttribute("aria-invalid", "true");
+    } else {
+      amountFb.textContent = ""; amountFb.className = "feedback";
+    }
+    amountWords.textContent = "In words: " + amountWordsText(v);
+  }
+  function amountWordsText(v){ return amountWords(v); }
+  phone.addEventListener("input", checkPhone);
+  amount.addEventListener("input", checkAmount);
+
+  document.getElementById("sendForm").addEventListener("submit", function(e){
+    e.preventDefault();
+    checkPhone(); checkAmount();
+    var d = digits(phone.value);
+    var v = Number(amount.value);
+    if (d.length !== 11 || !d.startsWith("03")){ phone.focus(); return; }
+    if (isNaN(v) || v < 10 || v > getBalance()){ amount.focus(); return; }
+    if (!KNOWN[d] && !checkedBox.checked){
+      phoneFb.textContent = "Please tick the box to say you checked the number digit by digit.";
+      phoneFb.className = "feedback bad"; checkedBox.focus(); return;
+    }
+    sessionStorage.setItem("asaan_draft", JSON.stringify({
+      kind: "Send money", phone: groupNum(d), name: KNOWN[d] || "Unknown (not recognised in demo)",
+      amount: v, fee: 0, note: document.getElementById("note").value.trim()
+    }));
+    window.location.href = "confirm.html";
+  });
+})();
+</script>
+</body>
+</html>
