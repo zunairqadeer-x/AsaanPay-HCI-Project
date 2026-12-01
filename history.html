@@ -76,6 +76,9 @@
     h.forEach(function(t){
       var row = document.createElement("div");
       row.className = "txrow";
+      var av = document.createElement("div");
+      av.className = "avatar"; av.setAttribute("aria-hidden","true");
+      av.textContent = (t.name || "?").charAt(0);
       var left = document.createElement("div");
       left.innerHTML = "<strong></strong><br><span class='small'></span>";
       left.querySelector("strong").textContent = t.kind + " — " + t.name;
@@ -87,7 +90,7 @@
       var pill = right.querySelector(".pill");
       pill.textContent = t.status;
       if (t.undone) pill.classList.add("undone");
-      row.appendChild(left); row.appendChild(right);
+      row.appendChild(av); row.appendChild(left); row.appendChild(right);
       list.appendChild(row);
     });
   }

@@ -42,9 +42,16 @@
     <input type="tel" id="phone" name="phone" inputmode="numeric" autocomplete="off" placeholder="0301 2345 678" aria-describedby="phoneFb">
     <p class="feedback" id="phoneFb" role="status"></p>
 
+    <p class="chip-label">Saved demo contacts — tap one to fill the number:</p>
+    <div class="chips" role="group" aria-label="Saved demo contacts">
+      <button type="button" class="chip" data-phone="03012345678">Ahmed Raza<small>0301 2345 678</small></button>
+      <button type="button" class="chip" data-phone="03217654321">Fatima Khan<small>0321 7654 321</small></button>
+      <button type="button" class="chip" data-phone="03331112233">Bilal Ahmed<small>0333 1112 233</small></button>
+    </div>
+
     <div class="namebox" id="nameBox" role="status">
       <p><strong>You are sending to:</strong></p>
-      <p style="font-size:22px"><strong id="recipName"></strong></p>
+      <p style="font-size:22px"><span class="avatar" id="recipAvatar" aria-hidden="true">A</span><strong id="recipName"></strong></p>
       <p class="small">Check the name. If this is not the person you meant, the number is wrong, even if it looks right.</p>
     </div>
 
@@ -57,6 +64,12 @@
     <input type="number" id="amount" name="amount" inputmode="numeric" min="10" max="25000" step="1" placeholder="10000" aria-describedby="amountFb">
     <p class="feedback" id="amountFb" role="status"></p>
     <p class="words" id="amountWords" aria-live="polite"></p>
+    <p class="chip-label">Usual amounts — tap one, then change it if you need to:</p>
+    <div class="chips" role="group" aria-label="Usual amounts">
+      <button type="button" class="chip" data-amt="1000">Rs. 1,000</button>
+      <button type="button" class="chip" data-amt="5000">Rs. 5,000</button>
+      <button type="button" class="chip" data-amt="10000">Rs. 10,000</button>
+    </div>
 
     <label for="note">Note (optional)</label>
     <input type="text" id="note" name="note" maxlength="60" placeholder="For example: for books">
@@ -87,7 +100,7 @@
   var checkedBox = document.getElementById("checkedBox");
   var amount = document.getElementById("amount");
   var amountFb = document.getElementById("amountFb");
-  var amountWords = document.getElementById("amountWords");
+  var amountWordsEl = document.getElementById("amountWords");
 
   function checkPhone(){
     var d = digits(phone.value);
@@ -111,6 +124,7 @@
     var name = KNOWN[d];
     if (name){
       recipName.textContent = name;
+      document.getElementById("recipAvatar").textContent = name.charAt(0);
       nameBox.classList.add("show");
       phoneFb.textContent = "Name found. Please still read the name before you go on.";
       phoneFb.className = "feedback ok";
@@ -123,10 +137,10 @@
   function checkAmount(){
     var v = Number(amount.value);
     amount.setAttribute("aria-invalid", "false");
-    if (!amount.value){ amountFb.textContent = ""; amountWords.textContent = ""; return; }
+    if (!amount.value){ amountFb.textContent = ""; amountWordsEl.textContent = ""; return; }
     if (isNaN(v) || v < 10){
       amountFb.textContent = "The smallest amount in this demo is Rs. 10."; amountFb.className = "feedback bad";
-      amount.setAttribute("aria-invalid", "true"); amountWords.textContent = ""; return;
+      amount.setAttribute("aria-invalid", "true"); amountWordsEl.textContent = ""; return;
     }
     if (v > getBalance()){
       amountFb.textContent = "That is more than your demo balance of " + fmt(getBalance()) + ".";
@@ -134,11 +148,18 @@
     } else {
       amountFb.textContent = ""; amountFb.className = "feedback";
     }
-    amountWords.textContent = "In words: " + amountWordsText(v);
+    amountWordsEl.textContent = "In words: " + amountWords(v);
   }
-  function amountWordsText(v){ return amountWords(v); }
   phone.addEventListener("input", checkPhone);
   amount.addEventListener("input", checkAmount);
+  // Good defaults: one tap fills a saved contact or a usual amount.
+  // Typing afterwards still works, and the checks run again.
+  document.querySelectorAll("[data-phone]").forEach(function(c){
+    c.addEventListener("click", function(){ phone.value = c.getAttribute("data-phone"); checkPhone(); phone.focus(); });
+  });
+  document.querySelectorAll("[data-amt]").forEach(function(c){
+    c.addEventListener("click", function(){ amount.value = c.getAttribute("data-amt"); checkAmount(); amount.focus(); });
+  });
 
   document.getElementById("sendForm").addEventListener("submit", function(e){
     e.preventDefault();

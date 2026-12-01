@@ -54,8 +54,8 @@ the demo recognises): `0301 2345 678` — Ahmed Raza;
 | `history.html` | History with All / Send / Bill / Undone filters, example rows marked EXAMPLE |
 | `principles.html` | Principles Map: classic (slides/book) and current practice, labelled separately |
 | `methods.html` | Users, personas, scenarios, methods, evaluation, limits, sources |
-| `assets/css/style.css` | All styling: green design system, 44px+ targets, high-contrast and large-text modes |
-| `assets/js/app.js` | Demo data, amount in words, balance/history, Urdu + display toggles, header/menu |
+| `assets/css/style.css` | All styling: redesigned fintech design system (gradient balance card, quick-action tiles, phone bottom bar, step pills), 44px+ targets, high-contrast and large-text modes |
+| `assets/js/app.js` | Demo data, amount in words, balance/history, Urdu + display toggles, header/menu, bottom bar, balance hide/show |
 | `assets/js/` | (single script file; page logic lives in each page, commented) |
 
 ## Principles (short version)

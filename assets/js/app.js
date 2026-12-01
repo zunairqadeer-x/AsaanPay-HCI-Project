@@ -104,6 +104,29 @@ function bindLang(){
 function initChrome(){
   applyPrefs(); bindPrefs(); applyLang(); bindLang();
   document.querySelectorAll(".balance-amount").forEach(function(el){ el.textContent = fmt(getBalance()); });
+  // Balance hide/show (pattern borrowed from wallet apps: an eye control
+  // on the balance card). Hiding only masks the figure on this screen.
+  var bt = document.getElementById("balanceToggle");
+  var hidden = localStorage.getItem("asaan_hidebal") === "1";
+  function showBal(){
+    document.querySelectorAll(".balance-amount").forEach(function(el){ el.textContent = hidden ? "Rs. • • • • •" : fmt(getBalance()); });
+    if (bt){ bt.textContent = hidden ? "Show balance" : "Hide balance"; bt.setAttribute("aria-pressed", hidden ? "true" : "false"); }
+  }
+  if (bt) bt.addEventListener("click", function(){ hidden = !hidden; localStorage.setItem("asaan_hidebal", hidden ? "1" : "0"); showBal(); });
+  showBal();
+  // Persistent bottom bar on phones: the same four places, always in reach.
+  if (!document.querySelector(".bottombar")){
+    var bar = document.createElement("nav");
+    bar.className = "bottombar"; bar.setAttribute("aria-label", "Quick menu");
+    var here = (window.location.pathname.split("/").pop() || "index.html");
+    [["index.html","Home","⌂"],["send.html","Send","➔"],["bills.html","Bills","⚡"],["history.html","History","◷"]].forEach(function(l){
+      var a = document.createElement("a"); a.href = l[0];
+      if (here === l[0]) a.setAttribute("aria-current", "page");
+      var ic = document.createElement("span"); ic.className = "bi"; ic.setAttribute("aria-hidden","true"); ic.textContent = l[2];
+      a.appendChild(ic); a.appendChild(document.createTextNode(l[1])); bar.appendChild(a);
+    });
+    document.body.appendChild(bar);
+  }
   var menuBtn = document.getElementById("menuBtn");
   if (menuBtn) menuBtn.addEventListener("click", function(){
     var nav = document.getElementById("mainNav");

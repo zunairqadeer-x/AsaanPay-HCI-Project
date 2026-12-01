@@ -37,6 +37,7 @@
   </ol>
 
   <div class="receipt" id="receipt">
+    <div class="bigcheck" aria-hidden="true">✓</div>
     <p><strong>Receipt</strong> — keep the reference number.</p>
     <table>
       <tbody>
@@ -56,6 +57,7 @@
     <h3>Changed your mind?</h3>
     <p>You can undo this demo transfer while the timer is running. The money goes back to your demo balance and the receipt changes to "Undone".</p>
     <p class="timer" id="timer" role="status">Undo available for 30 seconds</p>
+    <div class="progress" aria-hidden="true"><i id="undoBar" style="width:100%"></i></div>
     <div class="btnrow">
       <button class="btn" id="undoBtn" type="button">Undo this transfer</button>
       <a class="btn ghost" href="index.html">Done — keep it sent</a>
@@ -119,6 +121,7 @@
       return;
     }
     timerEl.textContent = "Undo available for " + left + " seconds";
+    var bar = document.getElementById("undoBar"); if (bar) bar.style.width = (left / 30 * 100) + "%";
   }, 1000);
 
   document.getElementById("undoBtn").addEventListener("click", function(){
