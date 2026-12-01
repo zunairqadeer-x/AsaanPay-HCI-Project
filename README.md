@@ -6,7 +6,7 @@ A better version of everyday mobile money transfer in Pakistan — the
 famous task people do in apps like JazzCash and Easypaisa — rebuilt
 around HCI principles. A student project for the HCI course, GCU
 Lahore. Student: Zunair Qadeer, 0050-BS-SP-CS-24 (CSA2). Teacher:
-Ma'am Iqra Yousaf.
+Dr Asma Kanwal.
 
 ## Demo only — read this first
 
